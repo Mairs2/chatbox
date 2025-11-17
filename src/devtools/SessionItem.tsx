@@ -172,6 +172,7 @@ export default function SessionItem(props: Props) {
                     Rename
                 </MenuItem>
 
+
                 <MenuItem key={session.id + 'copy'} onClick={(e) => {
                     e.stopPropagation();
                     copyMe()
