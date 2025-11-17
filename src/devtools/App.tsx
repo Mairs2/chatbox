@@ -43,6 +43,9 @@ const { useEffect, useState } = React;
 function Main() {
   const store = useStore();
 
+  // Detect platform for keyboard shortcut display
+  const isMacOS = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+
   // 是否展示设置窗口
   const [openSettingWindow, setOpenSettingWindow] = React.useState(false);
   useEffect(() => {
@@ -170,6 +173,28 @@ function Main() {
     document.getElementById("message-input")?.focus(); // better way?
   }, [messageInput]);
 
+  // Keyboard shortcut: Cmd+N (Mac) / Ctrl+N (Windows/Linux) to create new chat
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Check for Cmd+N (Mac) or Ctrl+N (Windows/Linux)
+      const isMac = event.metaKey && event.key === 'n';
+      const isWinLinux = event.ctrlKey && event.key === 'n';
+
+      if ((isMac || isWinLinux) && !event.shiftKey && !event.altKey) {
+        // Prevent default browser "New Window" behavior
+        event.preventDefault();
+        store.createEmptyChatSession();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    // Cleanup on unmount
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [store]);
+
   return (
     <Box
       sx={{
@@ -277,7 +302,7 @@ function Main() {
               </ListItemIcon>
               <ListItemText>New Chat</ListItemText>
               <Typography variant="body2" color="text.secondary">
-                {/* ⌘N */}
+                {isMacOS ? '⌘N' : 'Ctrl+N'}
               </Typography>
             </MenuItem>
             <MenuItem
