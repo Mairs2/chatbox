@@ -169,6 +169,19 @@ function Main() {
   };
 
   const [messageInput, setMessageInput] = useState("");
+
+  // Restore draft message when switching sessions
+  useEffect(() => {
+    setMessageInput(store.currentSession.draftMessage || "");
+  }, [store.currentSession.id]);
+
+  // Save draft to session when input changes
+  const handleMessageInputChange = (value: string) => {
+    setMessageInput(value);
+    store.currentSession.draftMessage = value;
+    store.updateChatSession(store.currentSession);
+  };
+
   useEffect(() => {
     document.getElementById("message-input")?.focus(); // better way?
   }, [messageInput]);
@@ -466,7 +479,7 @@ function Main() {
                       .map((line) => `> ${line}`)
                       .join("\n");
                     input += "\n\n-------------------\n\n";
-                    setMessageInput(input);
+                    handleMessageInputChange(input);
                   }}
                   addToast={store.addToast}
                 />
@@ -475,7 +488,7 @@ function Main() {
             <Box>
               <MessageInput
                 messageInput={messageInput}
-                setMessageInput={setMessageInput}
+                setMessageInput={handleMessageInputChange}
                 onInvalid={() =>
                   store.addToast("Please type something before sending")
                 }
